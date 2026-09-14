@@ -1,0 +1,250 @@
+#!/usr/bin/env node
+/**
+ * PreToolUse Hook: MCP Write Lock
+ *
+ * 일반 파일 Edit/Write에는 하네스가 낙관적 락을 건다 — Read 이후 외부에서
+ * 파일이 바뀌면 편집이 실패한다. 그러나 MCP 도구를 거치는 덮어쓰기·삭제에는
+ * 그 보호가 없다. 사전 Read를 요구하지 않고, 대상이 그 사이 바뀌었는지도
+ * 보지 않는다.
+ *
+ * 2026-08-13 실증 2건 (같은 날):
+ *   1. update_scheduled_task 로 루틴 프롬프트를 통째 교체 — 현재 내용 미확인
+ *   2. delete_scheduled_task 로 실행 중이던 사용자 작업 세션을 끊음
+ *
+ * 동작 (block-then-retry — gateguard·decision-check 와 같은 방식):
+ *   - update: 대상 SKILL.md 의 mtime 을 알려주고 첫 호출 차단. 재시도 시 통과
+ *   - delete: 되돌릴 수 없으므로 mtime 과 무관하게 첫 호출 차단
+ *   같은 세션에서 같은 taskId 의 두 번째 호출은 통과한다.
+ *
+ * 참고 — Artifact 도구는 같은 문제를 이미 풀었다(버전 추적 → 409 거부 →
+ * force:true 명시해야 강제). 이 훅은 그 구조의 경량 대체다.
+ *
+ * Disable: env MCP_WRITE_LOCK=off
+ *
+ * Standalone Node script. No dependencies.
+ */
+
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const HOME = process.env.HOME || process.env.USERPROFILE || '/tmp';
+const STATE_DIR = process.env.MCP_WRITE_LOCK_STATE_DIR
+  || path.join(HOME, '.mcp-write-lock');
+const TASKS_DIR = path.join(HOME, '.claude', 'scheduled-tasks');
+const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
+const MAX_CHECKED_ENTRIES = 200;
+const RECENT_EDIT_MS = 60 * 60 * 1000;
+const DISABLE_VALUES = new Set(['0', 'false', 'off', 'disabled', 'disable']);
+
+const UPDATE_TOOL = 'update_scheduled_task';
+const DELETE_TOOL = 'delete_scheduled_task';
+
+function isDisabled() {
+  const v = String(process.env.MCP_WRITE_LOCK || '').trim().toLowerCase();
+  return DISABLE_VALUES.has(v);
+}
+
+function emitDeny(reason) {
+  process.stdout.write(JSON.stringify({
+    hookSpecificOutput: {
+      hookEventName: 'PreToolUse',
+      permissionDecision: 'deny',
+      permissionDecisionReason: reason
+    }
+  }));
+  process.exit(0);
+}
+
+function emitAllow() {
+  process.exit(0);
+}
+
+function emitWarn(line) {
+  try { process.stderr.write(`[MCP-Write-Lock] ${line}\n`); } catch (_) { /* ignore */ }
+}
+
+/** 제어문자·양방향 제어문자를 지워 메시지 위조를 막는다. */
+function sanitize(s) {
+  let out = '';
+  for (const c of String(s == null ? '' : s)) {
+    const code = c.codePointAt(0);
+    const ctl = code <= 0x1f || code === 0x7f;
+    const bidi = (code >= 0x200e && code <= 0x200f)
+      || (code >= 0x202a && code <= 0x202e)
+      || (code >= 0x2066 && code <= 0x2069);
+    out += (ctl || bidi) ? ' ' : c;
+  }
+  return out.trim().slice(0, 200);
+}
+
+function sessionKey(data) {
+  const id = String((data && (data.session_id || data.sessionId)) || '').trim();
+  const tp = String((data && (data.transcript_path || data.transcriptPath)) || '').trim();
+  const seed = id || (tp ? path.resolve(tp) : process.cwd());
+  return crypto.createHash('sha256').update(seed).digest('hex').slice(0, 24);
+}
+
+function stateFilePath(key) {
+  return path.join(STATE_DIR, `state-${key}.json`);
+}
+
+function loadState(key) {
+  try {
+    const raw = fs.readFileSync(stateFilePath(key), 'utf8');
+    const st = JSON.parse(raw);
+    if (!st || typeof st !== 'object') return { checked: [], ts: Date.now() };
+    if (Date.now() - Number(st.ts || 0) > SESSION_TIMEOUT_MS) {
+      return { checked: [], ts: Date.now() };
+    }
+    return { checked: Array.isArray(st.checked) ? st.checked : [], ts: Number(st.ts) || Date.now() };
+  } catch (_) {
+    return { checked: [], ts: Date.now() };
+  }
+}
+
+function saveState(key, state) {
+  try {
+    fs.mkdirSync(STATE_DIR, { recursive: true });
+    const trimmed = {
+      checked: state.checked.slice(-MAX_CHECKED_ENTRIES),
+      ts: Date.now()
+    };
+    fs.writeFileSync(stateFilePath(key), JSON.stringify(trimmed), 'utf8');
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+/** 도구 이름 끝부분으로 판정한다 — MCP 접두어는 서버 등록명에 따라 달라진다. */
+function classify(toolName) {
+  const n = String(toolName || '');
+  if (n.endsWith(UPDATE_TOOL)) return 'update';
+  if (n.endsWith(DELETE_TOOL)) return 'delete';
+  return null;
+}
+
+function skillPath(taskId) {
+  return path.join(TASKS_DIR, taskId, 'SKILL.md');
+}
+
+/** 대상 SKILL.md 의 수정 시각을 사람이 읽을 형태로 돌려준다. */
+function describeTarget(taskId) {
+  const p = skillPath(taskId);
+  try {
+    const st = fs.statSync(p);
+    const ageMs = Date.now() - st.mtimeMs;
+    const mins = Math.round(ageMs / 60000);
+    const recent = ageMs < RECENT_EDIT_MS;
+    const when = mins < 1 ? '1분 이내' : (mins < 120 ? `${mins}분 전` : `${Math.round(mins / 60)}시간 전`);
+    return { exists: true, path: p, when, recent };
+  } catch (_) {
+    return { exists: false, path: p, when: null, recent: false };
+  }
+}
+
+function updateMessage(taskId, info) {
+  const lines = [];
+  lines.push('[MCP Write Lock] 예약 작업 프롬프트는 통째로 교체됩니다 — 낙관적 락이 없습니다.');
+  lines.push('');
+  lines.push(`대상: ${taskId}`);
+  if (info.exists) {
+    lines.push(`현재 SKILL.md 수정 시각: ${info.when}${info.recent ? '  ← 최근입니다. 사용자가 앱에서 고쳤을 수 있습니다' : ''}`);
+    lines.push(`경로: ${info.path}`);
+  } else {
+    lines.push(`SKILL.md 를 찾지 못했습니다: ${info.path}  ← taskId 를 다시 확인하십시오`);
+  }
+  lines.push('');
+  lines.push('덮어쓰기 전에 확인할 것:');
+  lines.push('  1. 위 경로를 Read 해 현재 내용을 확인했는가');
+  lines.push('  2. 사용자가 그 사이 앱 UI 에서 고친 흔적이 있는가 (수정 시각이 최근이면 의심)');
+  lines.push('  3. 새 프롬프트가 기존 내용을 의도적으로 대체하는 것인가, 아니면 일부만 바꾸려던 것인가');
+  lines.push('');
+  lines.push('확인했으면 같은 호출을 한 번 더 하십시오 — 두 번째는 통과합니다.');
+  lines.push('해제: 환경변수 MCP_WRITE_LOCK=off');
+  return lines.join('\n');
+}
+
+function deleteMessage(taskId, info) {
+  const lines = [];
+  lines.push('[MCP Write Lock] 예약 작업 삭제는 되돌릴 수 없고, 실행 중 세션을 끊습니다.');
+  lines.push('');
+  lines.push(`대상: ${taskId}`);
+  if (info.exists) lines.push(`SKILL.md: ${info.path} (삭제 후에도 디스크에 남지만, 실행 중 작업은 복구되지 않습니다)`);
+  lines.push('');
+  lines.push('삭제 전에 확인할 것:');
+  lines.push('  1. list_sessions 로 이 작업의 세션이 isRunning: true 인지 확인했는가');
+  lines.push('     — 실행 중이면 사용자 작업이 중단됩니다. 2026-08-13 에 실제로 발생했습니다');
+  lines.push('  2. 대체 작업을 먼저 만들었는가 (지운 뒤 만들면 그 사이 내용이 사라집니다)');
+  lines.push('  3. 사용자가 삭제를 명시적으로 승인했는가 — 루틴 해제는 PO 결정 영역입니다');
+  lines.push('');
+  lines.push('확인했으면 같은 호출을 한 번 더 하십시오 — 두 번째는 통과합니다.');
+  lines.push('해제: 환경변수 MCP_WRITE_LOCK=off');
+  return lines.join('\n');
+}
+
+function run(rawInput) {
+  if (isDisabled()) return { allow: true };
+
+  let data;
+  try {
+    data = typeof rawInput === 'string' ? JSON.parse(rawInput) : rawInput;
+  } catch (_) {
+    return { allow: true };
+  }
+  if (!data || typeof data !== 'object') return { allow: true };
+
+  const kind = classify(data.tool_name || data.toolName);
+  if (!kind) return { allow: true };
+
+  const input = data.tool_input || data.toolInput || {};
+  const taskId = sanitize(input.taskId || input.task_id || '');
+  if (!taskId) return { allow: true };
+
+  const key = sessionKey(data);
+  const state = loadState(key);
+  const marker = `${kind}:${taskId}`;
+
+  // 같은 세션에서 같은 대상의 두 번째 호출은 통과 (block-then-retry)
+  if (state.checked.includes(marker)) return { allow: true };
+
+  const info = describeTarget(taskId);
+  state.checked.push(marker);
+  if (!saveState(key, state)) {
+    emitWarn('상태 저장 실패 — 게이트가 수렴하지 않을 수 있습니다. 막히면 MCP_WRITE_LOCK=off');
+  }
+
+  return {
+    allow: false,
+    reason: kind === 'delete' ? deleteMessage(taskId, info) : updateMessage(taskId, info)
+  };
+}
+
+if (require.main === module) {
+  let raw = '';
+  let settled = false;
+  const settle = (allowOnError) => {
+    if (settled) return;
+    settled = true;
+    const result = run(raw);
+    if (result.allow || (allowOnError && !raw)) emitAllow();
+    else emitDeny(result.reason);
+  };
+  // stdin 이 닫히지 않는 경우를 대비한 안전 타임아웃 — 도구 호출을 매달지 않고
+  // 통과시킨다(fail-open). 차단이 목적이지 정지가 목적이 아니다.
+  const timer = setTimeout(() => {
+    emitWarn('stdin 5초 내 미종료 — 통과 처리(fail-open)');
+    settled = true;
+    emitAllow();
+  }, 5000);
+  if (timer.unref) timer.unref();
+  process.stdin.setEncoding('utf8');
+  process.stdin.on('data', chunk => { raw += chunk; });
+  process.stdin.on('end', () => { clearTimeout(timer); settle(false); });
+  process.stdin.on('error', () => { clearTimeout(timer); settle(true); });
+}
+
+module.exports = { run, classify, describeTarget, sanitize, sessionKey, isDisabled };

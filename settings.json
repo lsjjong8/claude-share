@@ -1,0 +1,407 @@
+{
+  "env": {
+    "ECC_CONTEXT_MONITOR_COST_WARNINGS": "0",
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+    "ECC_DISABLED_HOOKS": "pre:edit-write:suggest-compact"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git status)",
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git show:*)",
+      "Bash(git branch)",
+      "Bash(git branch:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git merge-base:*)",
+      "Bash(gh issue view:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh search:*)",
+      "Bash(wc:*)",
+      "Bash(pwd)",
+      "Bash(test:*)",
+      "Bash(command:*)",
+      "Bash(cygpath:*)",
+      "Bash(cat C:\\Users\\Seungjong\\.claude*)",
+      "Bash(cat c:\\Users\\Seungjong\\Documents\\project\\sedomain-ex-system-modeler*)",
+      "Bash(cat C:\\Users\\Seungjong\\Documents\\obsidian\\회사용*)",
+      "Bash(head C:\\Users\\Seungjong\\.claude*)",
+      "Bash(head c:\\Users\\Seungjong\\Documents\\project\\sedomain-ex-system-modeler*)",
+      "Bash(head C:\\Users\\Seungjong\\Documents\\obsidian\\회사용*)",
+      "Bash(tail C:\\Users\\Seungjong\\.claude*)",
+      "Bash(tail c:\\Users\\Seungjong\\Documents\\project\\sedomain-ex-system-modeler*)",
+      "Bash(tail C:\\Users\\Seungjong\\Documents\\obsidian\\회사용*)",
+      "Bash(ls C:\\Users\\Seungjong\\.claude*)",
+      "Bash(ls c:\\Users\\Seungjong\\Documents\\project\\sedomain-ex-system-modeler*)",
+      "Bash(ls C:\\Users\\Seungjong\\Documents\\obsidian\\회사용*)",
+      "Bash(mkdir C:\\Users\\Seungjong\\.claude*)",
+      "Bash(mkdir c:\\Users\\Seungjong\\Documents\\project\\sedomain-ex-system-modeler*)",
+      "Bash(mkdir C:\\Users\\Seungjong\\Documents\\obsidian\\회사용*)",
+      "Bash(cd:*)",
+      "Write(C:\\Users\\Seungjong\\.claude\\**)",
+      "Write(c:\\Users\\Seungjong\\Documents\\project\\sedomain-ex-system-modeler\\**)",
+      "Write(C:\\Users\\Seungjong\\Documents\\obsidian\\회사용\\**)",
+      "Edit(C:\\Users\\Seungjong\\.claude\\**)",
+      "Edit(c:\\Users\\Seungjong\\Documents\\project\\sedomain-ex-system-modeler\\**)",
+      "Edit(C:\\Users\\Seungjong\\Documents\\obsidian\\회사용\\**)",
+      "MultiEdit(C:\\Users\\Seungjong\\.claude\\**)",
+      "MultiEdit(c:\\Users\\Seungjong\\Documents\\project\\sedomain-ex-system-modeler\\**)",
+      "MultiEdit(C:\\Users\\Seungjong\\Documents\\obsidian\\회사용\\**)",
+      "Bash(git fetch:*)",
+      "Bash(git checkout:*)",
+      "Bash(git pull:*)",
+      "Bash(git merge:*)",
+      "Bash(git push:*)",
+      "Bash(git commit:*)",
+      "Bash(git restore:*)",
+      "Bash(git worktree:*)",
+      "Bash(git cherry-pick:*)",
+      "Bash(git tag:*)",
+      "Bash(git stash:*)",
+      "Bash(git remote:*)",
+      "Bash(git add:*)",
+      "Bash(pnpm:*)",
+      "Bash(node:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npx jest:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr edit:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh issue list:*)",
+      "Bash(gh issue create:*)",
+      "Bash(gh run list:*)",
+      "Bash(gh run view:*)",
+      "Bash(mv:*)",
+      "Bash(cp:*)",
+      "Bash(mkdir:*)",
+      "Bash(mv packages/sedomain-doc-hwpx/src/shared/table/buildHpTblXml.js ../worktrees/hwpx-group-b/packages/sedomain-doc-hwpx/src/shared/table/buildHpTblXml.js && ls ../worktrees/hwpx-group-b/packages/sedomain-doc-hwpx/src/shared/table/)",
+      "Bash(cat packages/sedomain-doc-editor/jest.config.js)",
+      "Bash(cat packages/sedomain-doc-editor/jest.config.mjs)"
+    ],
+    "deny": [
+      "Bash(rm -rf /)",
+      "Bash(rm -rf ~)",
+      "Bash(rm -rf /*)",
+      "Bash(git push --force)",
+      "Bash(git push -f)",
+      "Bash(git push origin main --force)",
+      "Bash(git push origin master --force)",
+      "Bash(git reset --hard)",
+      "Bash(git clean -fdx)",
+      "Bash(git add .)",
+      "Bash(git add -A*)",
+      "Bash(git add -u*)",
+      "Bash(git stash pop)",
+      "Bash(git stash pop*)",
+      "Bash(chmod 777 *)",
+      "Bash(sudo *)",
+      "Bash(curl * | sh)",
+      "Bash(curl * | bash)",
+      "Bash(wget * | sh)",
+      "Bash(npx --yes *)",
+      "Bash(gcloud * delete*)",
+      "Bash(gcloud * create*)",
+      "Bash(gcloud * update*)",
+      "Bash(gcloud * patch*)",
+      "Bash(gcloud * remove*)",
+      "Bash(gcloud * destroy*)",
+      "Bash(gcloud * deploy*)",
+      "Bash(gcloud * apply*)",
+      "Bash(gcloud * add-*)",
+      "Bash(gcloud * remove-*)",
+      "Bash(gcloud * set-*)",
+      "Bash(gcloud * stop*)",
+      "Bash(gcloud * start*)",
+      "Bash(gcloud * terminate*)",
+      "Bash(gcloud * restart*)",
+      "Bash(gcloud * reset*)",
+      "Bash(gcloud * import*)",
+      "Bash(gcloud * enable*)",
+      "Bash(gcloud * disable*)",
+      "Bash(gcloud auth login*)",
+      "Bash(gcloud auth revoke*)",
+      "Bash(gcloud auth activate-service-account*)",
+      "Bash(gcloud auth application-default login*)",
+      "Bash(gcloud auth application-default revoke*)",
+      "Bash(gcloud config set*)",
+      "Bash(gcloud config unset*)",
+      "Bash(gcloud builds submit*)",
+      "Bash(aws * delete-*)",
+      "Bash(aws * create-*)",
+      "Bash(aws * put-*)",
+      "Bash(aws * update-*)",
+      "Bash(aws * modify-*)",
+      "Bash(aws * run-*)",
+      "Bash(aws * start-*)",
+      "Bash(aws * stop-*)",
+      "Bash(aws * terminate-*)",
+      "Bash(aws * reboot-*)",
+      "Bash(aws * restart-*)",
+      "Bash(aws * attach-*)",
+      "Bash(aws * detach-*)",
+      "Bash(aws * associate-*)",
+      "Bash(aws * disassociate-*)",
+      "Bash(aws * invoke*)",
+      "Bash(aws * deploy*)",
+      "Bash(aws * publish-*)",
+      "Bash(aws * upload-*)",
+      "Bash(aws s3 rm*)",
+      "Bash(aws s3 mb*)",
+      "Bash(aws s3 rb*)",
+      "Bash(aws s3 mv*)",
+      "Bash(aws configure*)",
+      "Bash(aws sso login*)",
+      "Bash(az * create*)",
+      "Bash(az * delete*)",
+      "Bash(az * update*)",
+      "Bash(az * deploy*)",
+      "Bash(az * set*)",
+      "Bash(az * stop*)",
+      "Bash(az * start*)",
+      "Bash(az * restart*)",
+      "Bash(az * upload*)",
+      "Bash(az * upgrade*)",
+      "Bash(az * patch*)",
+      "Bash(az * apply*)",
+      "Bash(az login*)",
+      "Bash(az logout*)",
+      "Bash(az account set*)",
+      "Bash(az configure*)",
+      "Bash(gcloud auth print-access-token*)",
+      "Bash(gcloud auth print-identity-token*)",
+      "Bash(gcloud secrets versions access*)",
+      "Bash(aws sts get-session-token*)",
+      "Bash(aws sts assume-role*)",
+      "Bash(aws secretsmanager get-secret-value*)",
+      "Bash(aws ssm get-parameter*)",
+      "Bash(az keyvault secret show*)",
+      "Bash(az account get-access-token*)",
+      "Bash(bq query*)",
+      "Bash(bq run*)",
+      "Bash(bq load*)",
+      "Bash(bq cp*)",
+      "Bash(bq extract*)",
+      "Bash(bq insert*)",
+      "Bash(bq mk*)",
+      "Bash(bq rm*)",
+      "Bash(bq update*)",
+      "Bash(bq partition*)",
+      "Bash(kubectl apply*)",
+      "Bash(kubectl delete*)",
+      "Bash(kubectl patch*)",
+      "Bash(kubectl edit*)",
+      "Bash(kubectl exec*)",
+      "Bash(kubectl scale*)",
+      "Bash(kubectl rollout*)",
+      "Bash(kubectl replace*)",
+      "Bash(kubectl create*)",
+      "Bash(kubectl run*)",
+      "Bash(kubectl set*)",
+      "Bash(kubectl label*)",
+      "Bash(kubectl annotate*)",
+      "Bash(kubectl drain*)",
+      "Bash(kubectl cordon*)",
+      "Bash(kubectl uncordon*)",
+      "Bash(kubectl taint*)",
+      "Bash(kubectl cp*)",
+      "Bash(terraform apply*)",
+      "Bash(terraform destroy*)",
+      "Bash(terraform import*)",
+      "Bash(terraform refresh*)",
+      "Bash(terraform taint*)",
+      "Bash(terraform untaint*)",
+      "Bash(terraform state*)",
+      "Bash(terraform workspace new*)",
+      "Bash(terraform workspace delete*)",
+      "Bash(pulumi up*)",
+      "Bash(pulumi destroy*)",
+      "Bash(pulumi refresh*)",
+      "Bash(pulumi import*)",
+      "Bash(pulumi state*)",
+      "Bash(pulumi config set*)",
+      "Bash(cdk deploy*)",
+      "Bash(cdk destroy*)",
+      "Bash(cdk import*)",
+      "Bash(cdk bootstrap*)",
+      "Bash(firebase deploy*)",
+      "Bash(firebase init*)",
+      "Bash(firebase use*)",
+      "Bash(firebase login*)",
+      "Bash(firebase logout*)",
+      "Bash(gsutil rm*)",
+      "Bash(gsutil mb*)",
+      "Bash(gsutil rb*)",
+      "Bash(gsutil cp*)",
+      "Bash(gsutil mv*)",
+      "Bash(gsutil rsync*)",
+      "Bash(gsutil setmeta*)",
+      "Bash(gsutil iam*)",
+      "Bash(gsutil acl*)"
+    ],
+    "additionalDirectories": [
+      "C:\\Users\\Seungjong\\Documents\\project\\worktrees\\hwpx-group-b\\packages\\sedomain-doc-hwpx\\src\\shared\\table",
+      "C:\\Users\\Seungjong\\Documents\\project\\worktrees\\hwpx-group-c\\packages\\sedomain-doc-hwpx\\src\\shared\\document",
+      "c:\\Users\\Seungjong\\Documents\\project\\worktrees\\hwpx-group-a\\packages\\sedomain-doc-hwpx\\src\\export\\mappers",
+      "C:\\Users\\Seungjong\\Documents\\project\\worktrees\\hwpx-group-c\\packages\\sedomain-doc-hwpx\\src\\export\\mappers",
+      "c:\\Users\\Seungjong\\Documents\\project\\worktrees\\hwpx-group-b\\packages\\sedomain-doc-hwpx\\src\\export\\mappers",
+      "C:\\Users\\Seungjong\\Documents\\project\\worktrees\\hwpx-group-c\\packages\\sedomain-doc-editor\\src\\__tests__",
+      "c:\\Users\\Seungjong\\Documents\\project\\worktrees\\hwpx-group-b\\packages\\sedomain-doc-hwpx\\src\\template",
+      "c:\\Users\\Seungjong\\Documents\\project\\worktrees\\hwpx-group-a\\packages\\sedomain-doc-editor\\src\\__tests__"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:\\Users\\Seungjong\\.claude/scripts/hooks/mcp-write-lock.js\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:\\Users\\Seungjong\\.claude/scripts/hooks/decision-check.js\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:\\Users\\Seungjong\\.claude/scripts/hooks/run-with-flags.js\" \"pre:insaits-security\" \"scripts/hooks/insaits-security-wrapper.js\" \"standard,strict\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:\\Users\\Seungjong\\.claude/scripts/hooks/session-start-bootstrap.js\""
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"C:\\Users\\Seungjong\\.claude/scripts/start-cl-observer.sh\"",
+            "timeout": 10,
+            "async": true
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh -NoProfile -File \"C:\\Users\\Seungjong\\.claude\\operator\\cleanup\\toast-check.ps1\"",
+            "timeout": 5,
+            "async": true
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:\\Users\\Seungjong\\.claude/scripts/hooks/session-title-sync.js\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:\\Users\\Seungjong\\.claude/scripts/hooks/post-bash-command-log.js\" audit"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:\\Users\\Seungjong\\.claude/scripts/hooks/post-bash-command-log.js\" cost"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:\\Users\\Seungjong\\.claude/scripts/hooks/post-bash-post-workflow-suggest.js\"",
+            "if": "Bash(git push*)",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:\\Users\\Seungjong\\.claude/scripts/hooks/post-edit-package-json.js\""
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "andrej-karpathy-skills@karpathy-skills": true,
+    "ecc@ecc": true,
+    "harness@harness-marketplace": true
+  },
+  "extraKnownMarketplaces": {
+    "ecc": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/affaan-m/everything-claude-code.git"
+      },
+      "autoUpdate": true
+    },
+    "karpathy-skills": {
+      "source": {
+        "source": "github",
+        "repo": "forrestchang/andrej-karpathy-skills"
+      },
+      "autoUpdate": true
+    },
+    "harness-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "revfactory/harness"
+      }
+    }
+  },
+  "effortLevel": "high",
+  "tui": "fullscreen",
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
+  "crossSessionInbound": "accept",
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
+  "voiceEnabled": true,
+  "model": "sonnet"
+}
