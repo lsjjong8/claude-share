@@ -23,15 +23,15 @@
 - Plan Mode / `/plan` / `/prp-plan` 실행 시 Plan 에이전트
 - `ecc:architect`, `ecc:planner` 에이전트
 - 상세 설계 문서 작성 (설계 검토, 아키텍처 결정)
-- `/santa-loop`, `/council` 등 다중 관점 분석
+- `/santa-loop`, `/ecc:council` 등 다중 관점 분석
 - santa-method 라운드 리뷰어·리뷰 에이전트의 모델 지정은 [model-status.md](../model-status.md) §세션 유형별 지정이 정본 (2026-08-09 감사 D5b — 이중 지정 해소)
 
-**`/council` ↔ `/santa-method` 구분** (2026-08-17 스킬 감사 — 두 감사가 서로 모른 채 같은 기준에 도달했다):
+**`/ecc:council` ↔ `/ecc:santa-method` 구분** (2026-08-17 스킬 감사 — 두 감사가 서로 모른 채 같은 기준에 도달했다):
 
-> **"무엇을 고를지 모른다" = `/council`** · **"고른 것이 맞는지 모른다" = `/santa-method`**
+> **"무엇을 고를지 모른다" = `/ecc:council`** · **"고른 것이 맞는지 모른다" = `/ecc:santa-method`**
 
-- `/council` — 선택지가 여럿인 결정 국면. 산출물은 합의점·최강 반대의견·권고안이며 **합격·불합격 판정이 없다.** 기본 1라운드
-- `/santa-method` — 산출물이 이미 있고 그것이 맞는지 판정. **리뷰어 2인이 모두 통과해야 하는 게이트** + 불합격 시 수정 루프
+- `/ecc:council` — 선택지가 여럿인 결정 국면. 산출물은 합의점·최강 반대의견·권고안이며 **합격·불합격 판정이 없다.** 기본 1라운드. ★**종합(Architect) 단계에서 세 목소리에 없던 사실 주장을 넣을 때는 `파일:행` 좌표를 붙이고, 없으면 「확인 안 됨」으로 적는다** (2026-10-26 PO 결재 · C-65③ⓑ — sedomain Issue #2609 종합본이 없는 자리를 권고했고 santa 라운드 1이 잡았다)
+- `/ecc:santa-method` — 산출물이 이미 있고 그것이 맞는지 판정. **리뷰어 2인이 모두 통과해야 하는 게이트** + 불합격 시 수정 루프
 
 **두 단계는 겹치지 않으므로 하나를 빼서 아끼려 하지 않는다.** 호출당 서브에이전트 수는 [model-status.md](../model-status.md) §상속 규칙의 표를 본다 — **두 스킬 모두 모델을 낮추는 인자가 없어**, 상위 모델을 피해야 하면 호출자가 Agent 호출마다 직접 지정한다.
 
@@ -52,7 +52,7 @@ Lower context sensitivity tasks:
 
 Extended thinking 토글·budget 설정은 Claude Code 버전에 따라 바뀐다 — 현재 방법은 `/config`와 공식 문서로 확인한다 (2026-08-09 감사: 검증 수단 없는 수치·키바인딩 서술 제거).
 
-복잡한 작업은 **Plan Mode**로 구조화하고, 다중 관점 검토가 필요하면 `/council`·`santa-method` 스킬을 쓴다.
+복잡한 작업은 **Plan Mode**로 구조화하고, 다중 관점 검토가 필요하면 `/ecc:council`·`ecc:santa-method` 스킬을 쓴다.
 
 ## Proactive Context Compaction
 

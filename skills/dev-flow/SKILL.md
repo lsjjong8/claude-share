@@ -82,6 +82,8 @@ dev-flow 진행 시 다음 단계는 **단일 message 내 multiple tool call**�
 | 정찰 (read-only research) | 다중 영역 동시 | `Agent` subagent_type=Explore 다수 또는 `Grep`/`Read` 다중 |
 | long-running build/test (회피) | sequential 권장 | `Bash run_in_background` 활용 |
 
+★`Agent`를 띄우는 위 줄들은 프롬프트에 금지 3줄(데스크톱 프로그램 자동 실행 · 보안 확인 창 우회 · 남의 프로세스 종료)을 넣는다 — 2026-10-26 PO 결재 6-c, 문언 정본 `~/.claude/rules/post-workflow.md` §분리 실행 2 ⓓ.
+
 **병렬 회피 영역**:
 
 - TDD red→green (test 먼저 RED → impl GREEN, 의존성)
@@ -110,7 +112,7 @@ dev-flow 진행 시 다음 단계는 **단일 message 내 multiple tool call**�
 | 3 | `/council` | **필수** — 다각도 설계 검토 (선행 산출물도 재검증) |
 | 4 | `/santa-method` | **필수** — Generator-Evaluator dual review로 설계안 수렴 |
 | 5 | `/ecc:prp-implement` | ⭐ 핵심 구현 |
-| 6 | `/ecc:tdd` | 테스트 작성/실행 |
+| 6 | `/tdd` | 테스트 작성/실행 |
 | 7 | `/ecc:code-review` | 구현 검토 |
 | 8 | `/ecc:refactor-clean` | dead code 정리 |
 | 9 | `/ecc:security-review` | 보안 검토 |
@@ -127,7 +129,7 @@ dev-flow 진행 시 다음 단계는 **단일 message 내 multiple tool call**�
 |:----:|--------|------|
 | 1 | `/ecc:prp-plan` | 간단한 계획 |
 | 2 | `/ecc:prp-implement` | ⭐ 핵심 구현 |
-| 3 | `/ecc:tdd` | 테스트 확인 |
+| 3 | `/tdd` | 테스트 확인 |
 | 4 | commit | 빠른 커밋 |
 | 5 | **압축 핸드오프 출력** (선택) | 📋 멀티세션 맥락이면 압축 양식 출력, 단독 수정이면 생략. 풀 리포트 영속화는 `/post-workflow` 에 위임 |
 
@@ -145,7 +147,7 @@ dev-flow 진행 시 다음 단계는 **단일 message 내 multiple tool call**�
 | 3 | `/council` | **필수** — 다각도 설계 검토 (4관점, 선행 산출물도 재검증) |
 | 4 | `/santa-method` | **필수** — Generator-Evaluator adversarial dual review 수렴 |
 | 5 | `/ecc:prp-implement` | ⭐ 핵심 구현 |
-| 6 | `/ecc:tdd` | 테스트 작성/실행 |
+| 6 | `/tdd` | 테스트 작성/실행 |
 | 7 | `/ai-regression-testing` | AI 기반 회귀 테스트 |
 | 8 | `/ecc:code-review` | 구현 검토 |
 | 9 | `/ecc:security-review` | 보안 검토 |
@@ -251,7 +253,7 @@ Copilot 리뷰 줄은 크로스 체크 표식 — 다음 세션(handed-off mode 
 ## 프로젝트별 커밋 규칙 (sedomain-ex-system-modeler)
 
 - **커밋 제외**: `data/test_data/system/**` (테스트 데이터)
-- **커밋 포함**: `data/test_data/SEDomainDev/**` (설계 문서)
+- **커밋 포함**: `data/test_data/SEdomainDev/**` (설계 문서)
 - 다른 세션과 동시 개발 가능 — 우리 세션 파일만 커밋
 - 파일 삭제는 경로 불문 사용자 컨펌 필수
 

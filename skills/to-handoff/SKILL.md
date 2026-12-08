@@ -197,15 +197,20 @@ S3. git / 워크스페이스 상태 캡처
     ├── git branch 현재명
     ├── git status 요약 (untracked / modified 카운트)
     ├── 최근 commit 1줄 (`git log -1 --oneline`)
-    └── 활성 worktree 목록 (`git worktree list` 요약)
+    ├── 활성 worktree 목록 (`git worktree list` 요약)
+    └── ★**같은 날 교체 겹침 경고** (2026-10-26 PO 결재 — 9-a 전제, `pmo-governance.md` 세대 교체 시점 PO 유의 ⓐ):
+        `find ~/projects -maxdepth 5 -path '*/.claude/handoff/current-main.md' -newermt "$(date +%F)"`
+        자기 트랙 것 말고 하나라도 나오면 채팅에 「같은 날 교체 겹침 — <트랙>」 한 줄. 판정은 PO 몫이다(경고 없이 넘기는 것이 위반)
 
 S4. 다음 할 일 명시
     ├── 사용자에게 1줄 질문: "다음 메인 세션 첫 액션 한 줄로?"
     └── 사용자 응답을 oneliner의 `다음 할 일:` 필드에 직접 인용
 
 S5. 인계 파일 생성 + 포인터 oneliner
-    ├── 파일 작성 (본문): `.claude/handoff/session-resume-<YYYY-MM-DD>.md`
-    │   ├── 같은 날 재호출이면 기존 파일을 제자리 갱신 (날짜 접미가 같아 자연 멱등)
+    ├── 파일 작성 (본문): `.claude/handoff/session-resume-<YYYY-MM-DD>-<트랙키>.md`
+    │   ├── ★**트랙 키를 반드시 붙인다** (2026-09-09 신설 — KTP 회부, 실증 있음). `<트랙키>`는 그 트랙을 식별하는 짧은 슬러그(`pmo`·`ktp`·`career-agent`·`realtime` 등). **여러 트랙이 같은 저장소의 `.claude/handoff/`를 공유**하므로 날짜만으로는 갈리지 않는다
+    │   ├── ⚠**실증 (2026-09-09)**: 같은 날 세 트랙이 인계하면서 KTP(17:12:50 커밋)와 PMO(17:13:51)가 **같은 경로에 써서 PMO가 KTP 파일을 덮었다.** KTP가 커밋을 먼저 해 둔 덕에 `git show <sha>:<경로>`로 복구했고, 커밋 전이었다면 유실이었다. 접미를 이미 쓰던 트랙(`-career-agent`)만 안전했다. **덮은 쪽은 Write 반환이 `File created`가 아니라 `has been updated`였는데 멈추지 않았다** — `ecc-tooling-quirks.md` §Write의 `updated` 반환은 정지 신호다를 어긴 것이다
+    │   ├── 같은 날 **같은 트랙이** 재호출하면 기존 파일을 제자리 갱신 (날짜+트랙키가 같아 자연 멱등)
     │   └── **내용 8절 (정본: `~/.claude/rules/pmo-governance.md` §관제 체계 세대 교체 표준 절차 2단계)**:
     │       ①포인터 oneliner 코드블록 ②인계 시점 상태(git branch·HEAD·working tree·워크트리 목록·
     │       열린 PR·열린 이슈 수) ③작업 순서(걷기·처리 순서) ④활성 todo 전체(S5.5 게이트 검증 대상)
@@ -259,7 +264,7 @@ S6. 마무리 안내 (출력 마지막)
 
 ### 주의
 
-- **state.json 안 만듦 / `session-resume-*.md`는 만듦** — 둘은 성격이 다르다. `state.json`은 *작업 단위* 추적(phase·baseline·issue_mutations)이라 세션 인계에는 맞지 않아 계속 만들지 않는다. `session-resume-<YYYY-MM-DD>.md`는 *세션 컨텍스트 스냅샷*이며 S5의 산출물이다 — 같은 디렉토리를 쓰지만 파일명 접두로 구분되고, 날짜 접미라 하루 1개로 수렴해 오염되지 않는다
+- **state.json 안 만듦 / `session-resume-*.md`는 만듦** — 둘은 성격이 다르다. `state.json`은 *작업 단위* 추적(phase·baseline·issue_mutations)이라 세션 인계에는 맞지 않아 계속 만들지 않는다. `session-resume-<YYYY-MM-DD>-<트랙키>.md`는 *세션 컨텍스트 스냅샷*이며 S5의 산출물이다 — 같은 디렉토리를 쓰지만 파일명 접두로 구분된다. ~~날짜 접미라 하루 1개로 수렴해 오염되지 않는다~~ ★**이 전제는 틀렸다 (2026-09-09 정정)**: 한 저장소의 `.claude/handoff/`를 **여러 트랙이 공유**하므로 날짜만으로는 하루 1개로 수렴하지 않는다. 같은 날 세 트랙이 인계해 실제로 덮어쓰기가 났다(S5 실증). **트랙 키가 유일성의 근거**이며 날짜는 보조다
 - **branch 변경 안 함** — 현 git 위치 그대로 유지. 새 메인 세션이 첫 메시지로 포인터 oneliner paste 후 자유 판단
 - **MEMORY 쓰기 금지** — 인계 자체는 메모리 이벤트 아님. 단, post-workflow 미실행 상태라면 본 mode 출력 전 사용자에게 "post-workflow 먼저 실행?" 1회 질문
 - **/list-up과 짝** — list-up은 read-only 활성 작업 surface, 본 mode는 그 surface를 인계 파일로 영속화
@@ -314,8 +319,10 @@ Claude Code **VS Code 확장**에서는 붙여넣은 프롬프트 안의 `/model
 
 병렬 2+ sub-session 시 권장 경로 규약 — 메인 프로젝트 sibling `worktrees/` 디렉토리 통합:
 
+프로젝트 상위 폴더는 기기마다 다르다(2026-11-09 8-c) — 씽크북 `C:\Users\<user>\Documents\project\` · 맥북·맥미니 `~/projects/`. 아래는 씽크북 예시다.
+
 ```text
-C:\Users\Seungjong\Documents\project\
+C:\Users\<user>\Documents\project\
 ├── sedomain-ex-system-modeler\            ← 메인 (main trunk), 통합 세션
 └── worktrees\                          ← worktree 통합 디렉토리
     ├── 171-frd-43-stale\                ← feature/171-frd-43-stale

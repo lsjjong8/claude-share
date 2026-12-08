@@ -4,7 +4,7 @@ paths:
   - "**/*.scss"
   - "**/*.html"
 ---
-> This file extends [common/patterns.md](../common/patterns.md) with web-specific patterns.
+> Standalone patterns file (common/patterns.md는 2026-08-09 감사에서 아카이브 — 참조 대상 없음). Contains web-specific patterns.
 
 # Web Patterns
 

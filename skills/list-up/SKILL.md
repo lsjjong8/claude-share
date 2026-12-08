@@ -43,6 +43,8 @@ description: 활성 todo + 모니터링 트랙을 결정된 출력 양식으로 
 | Tier 3 safety net | `gh issue list --state open --json number,title,labels,milestone,assignees,state` | **GitHub 원격이 있고 이슈를 그 저장소에서 관리할 때만.** 원격이 없거나 이슈가 다른 트랙 소관이면 건너뛴다 |
 | Tier 3 safety net | `gh issue list --state closed --limit 10 --json number,title,closedAt,state` | 위와 같음 (상태 변화 감지용) |
 
+**우편함 건수를 세기 전에 폴더 실존을 먼저 확인한다** (2026-09-06 sedomain #17 회부 → PMO 채택): `[ -d pmo/mailbox/<키> ] || echo "경로 부재"` 를 건수 명령 앞에 둔다. `ls <없는 폴더>/*.md | wc -l`은 0을 내므로 **없는 폴더와 빈 폴더가 구별되지 않는다** — 실증: 인계 파일이 `mailbox/sedomain/`(없음, 실제 `sedomain-main/`)로 적었고 다음 세대가 같은 경로를 재측정해 「0 일치」로 대조를 통과시켰다. 그 시점 실제 폴더에 미처리 6건이 있었다. 폴더 키는 `ls pmo/mailbox/`로 실물에서 고른다.
+
 **우편함을 읽을 때 — 워크트리가 아니라 주 작업트리 것을 본다.** `.claude/`는 대개 git 미추적이라 워크트리에는 폴더가 생기지 않는다. 각 세션이 자기 워크트리 것을 보면 우편함이 워크트리 수만큼 갈라져 미처리 판별이 불가능해진다. 주 작업트리 경로는 `git worktree list`의 **첫 줄**이다.
 
 > ★**2026-08-30 정정 — 1층을 "PMO 세션만"으로 적어 두었다가 실제로 우편물을 놓쳤다.** 종전 문구는 *"자기 프로젝트 `.claude/handoff/inbox/`. **PMO 세션은** `pmo/mailbox/<프로젝트키>/`도 함께"*였다. 그런데 **`pmo/mailbox/<프로젝트키>/`는 그 프로젝트에게 오는 우편함**이다 — 폴더 이름이 곧 수신자다(pmo-governance §세션 간 우편함). 프로젝트 세션이 안 보면 **아무도 안 본다.**

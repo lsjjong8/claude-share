@@ -30,11 +30,14 @@ The Feature Implementation Workflow describes the development pipeline: research
    [`karpathy-guidelines.md`](./karpathy-guidelines.md) §4 Goal-Driven Execution을 작업 유형별로 구체화한다.
    분류는 **파일별** — 한 PR이 여러 파일에 걸치면 파일 단위로 (a)/(b) 적용한다.
 
+   ★**(0) 질문의 종류를 먼저 가른다 — 보고 만져야 아는 질문이면 프로토타입이 먼저다** (2026-09-06 PO 결재 — Matt Pocock 영상 대조 판정 4-1, `pmo/docs/pocock-videos-vs-constitution-2026-09-06.md`): 설계·구현 전에 남은 질문이 **대화·문서로 답이 나오는 것**이면 종전대로 (a)/(b)로 간다. **실제로 실행해 보고 만져 봐야 답이 나오는 것**(느낌·성능·상호작용·외부 API 실동작)이면 `prototype` 스킬로 **버림패 코드**를 먼저 만들어 답을 얻고, 그 답을 갖고 (a)/(b)로 돌아온다. 프로토타입 코드는 (a)(b)·커버리지 분모·리뷰 게이트의 대상이 아니며 **버린다** — 살려 쓰려면 그 시점에 (a)/(b)를 처음부터 적용한다. 반대 방향 조항 grep 0건(같은 날 실측).
+
    **(a) MANDATORY test-first (TDD RED→GREEN)** — 파일 또는 변경이 다음 중 하나라도 해당하면 적용
 
    - 버그 수정: 부모 커밋에 RED 재현 테스트 필수. `git stash` 후 RED, restore 후 GREEN.
    - 신규 비-UI 동작 (feature add): 새 behavior는 실패 테스트로 명세 후 구현. karpathy §4 "Add validation" 예시.
-     예외 — 순수 presentational UI 컴포넌트는 (b)로 분류.
+     예외 — 순수 presentational UI 컴포넌트(스타일·배치·글자만 바꾸는 것)는 (b)로 분류.
+   - ★**사용자 조작 UI 동작**: 누르거나 입력하면 상태·메시지·데이터가 바뀌는 단추·창(dialog)·메뉴·끌기(drag) — 「함수만 시험하고 화면 조작은 F5 확인」으로 넘기지 않는다. 조작 → 결과를 DOM 시험으로 먼저 적는다 (2026-11-16 PO 결재 — sedomain 회부: 문서 편집기 요구사항 10행이 이 문구를 (b)로 읽어 화면 조작 시험 없이 통과)
    - 순수 함수 추가/수정: deterministic input → output, I/O 없음, side-effect 없음
      (validator · parser · schema · escapeHtml · sanitizer · encoder · drift-guard 등).
    - Security-critical 파일 — 다음 패턴이면서 webview 메시지 / fs / path / sandbox 접근 코드 포함:
@@ -49,7 +52,7 @@ The Feature Implementation Workflow describes the development pipeline: research
    **(b) Allowed test-last (regression-style coverage)** — 파일이 (a)에 해당하지 않을 때만
 
    - UI tweak: `*.tsx` style props, Mantine styles, 테마 / spacing / transition 토큰.
-   - 순수 presentational 컴포넌트 신규: 시각 검증 1차, Jest 보조.
+   - 순수 presentational 컴포넌트 신규: 시각 검증 1차, Jest 보조. **스타일·배치·글자만** — 누르거나 입력해서 무언가 바뀌면 (a) 「사용자 조작 UI 동작」이다.
    - 순수 refactor: 동작 변경 X + public API 변경 X + (a) security 패턴 미 touch.
      기존 테스트 before/after 모두 GREEN 필수.
    - Type-only / interface-only declaration: 행동 변경 없음 — type check만으로 충분.
@@ -122,7 +125,20 @@ The Feature Implementation Workflow describes the development pipeline: research
    생략 불가: Build·Lint·Tests 통과(§3.5 1~3단계)는 경량 경로에서도 유지. **§2 (a)/(b) 분류도 그대로 적용된다** — 경량 경로는 리뷰 에이전트 생략이지 TDD 면제가 아니다(2026-08-29 G7 보강: 3조건을 다 충족하는 변경은 대개 (b)이지만, 그 판정은 §2가 한다). 조건 충족이 모호하면 정규 경로를 따른다.
    근거: [karpathy-guidelines.md](karpathy-guidelines.md) "For trivial tasks, use judgment" — 본 §가 그 판단 기준의 정본이며, code-review.md·testing.md·agents.md가 본 §를 참조한다.
 
-> **에이전트 이름 표기 (2026-08-17 R-1 2회차 정정)**: 이 문서를 포함한 규칙 4곳(여기 5건·`security.md`·`testing.md` 2건·`performance.md`)이 **접두어 없이** 에이전트를 지시하고 있었다. 실제 등록 타입은 `ecc:` 접두어가 붙은 것뿐이라, **아래 §3.5가 "반드시 실행한다"고 지정한 에이전트가 적힌 이름으로는 호출되지 않는 상태**였다. ~~9곳 전부 `ecc:`를 붙였다.~~ ⚠**그 완료 선언은 사실과 달랐다** (2026-08-28 sedomain 감사 G1 → 2026-08-29 PMO 실측·정정): 본 파일 3곳(`tdd-guide`·§3.4 위 체인 표기·§3.5 Verification Order)과 `performance.md` 1곳이 접두어 없이 남아 있었다 — **완료를 선언한 문단 바로 아래 절에서.** 4곳 전부 이번에 붙였다. 근거·경위는 pmo `audits/2026-08-17-r1-round2.md` §2.
+>
+> ⚠★**`settings.json` 축은 판별력이 없다** (같은 회신의 교정): 실제 등록은 **ECC 플러그인 자체의 `hooks.json`**에 있고 `settings.json`은 **양쪽 다 0행**이다. ⇒ **`settings.json`만 보면 어느 기기에서도 「미등록」이 나온다.** 훅 유무는 **플러그인 `hooks.json` 축**으로 본다.
+>
+> ⚠★**그리고 일괄 치환하지 않는다 — 1차 판정에서 보류한 것이 옳았다.** 씽크북에서 `ecc:`는 **맞는 이름이고**, **한쪽에 맞추면 다른 쪽이 깨진다.** 그것이 2026-08-17·08-29·09-06 정정이 한 일이다 — **전건 치환이 기기 축을 모른 채 돌았다.** ⇒ **처방은 이름을 박는 것이 아니라 확인 방법을 적는 것이다**(커리어 세대 2 처방과 같은 형태):
+>
+> ```bash
+> ls ~/.claude/plugins/marketplaces   # 디렉터리 이름 = 호출 접두
+> ls ~/.claude/plugins/cache          # 설치 캐시(버전까지)
+> ```
+>
+> **그 이름이 곧 접두다.** 호출 전에 한 번 보고, 보고에는 **실제 호출 형태**를 적는다 — **「규칙·지정표의 이름은 계획이고 실행 기록이 아니다.」**
+>
+>
+> **앞으로 「전건 정정」은 축(에이전트/스킬/명령)과 재계수 명령을 병기해야 완료다.**
 
 3.5. **Pre-Commit Gate (BLOCKING)**
 
@@ -135,18 +151,23 @@ The Feature Implementation Workflow describes the development pipeline: research
    2. **Lint** — zero warnings on changed files
    3. **Tests** — all pass, coverage는 [`testing.md`](./testing.md) § Minimum Test Coverage 기준
    4. **Diff review** — `git diff` sanity-check for debug code or secrets. ★그리고 **PR·이슈의 완료 조건 문장마다 그것을 검증하는 테스트가 있는가?** 없으면 그 문장은 검증되지 않은 채 닫힌다 (2026-08-30 로드맵 채택 — P-7 실증: 한 축만 고치고도 테스트·리뷰·CI 전부 녹색 통과)
+   5. ★**요구사항 대조 — 「이 변경이 요청받은 것을 하는가」** (2026-09-06 PO 결재 — Pocock 대조 판정 4-2): 4번은 테스트의 **존재**를 보고, 이 축은 변경 내용을 PRD·이슈 본문·완료 조건과 **직접 대조**한다 — 요청에 있는데 diff에 없는 것(누락), diff에 있는데 요청에 없는 것(범위 초과) 둘 다. 품질(code-reviewer)·보안(security-reviewer)과 다른 세 번째 축이다. 실행 주체: 완료 조건이 3개 이하면 세션이 직접 표로 대조하고, 그보다 많거나 PRD가 길면 서브에이전트(`general-purpose`, `model: "sonnet"` — 대조는 판정이 아니라 정리 성격)에 「요청 문장 ↔ diff 좌표」 표를 받는다. 새 에이전트를 만들지 않는다(인벤토리 66종+). 결과의 누락·초과 0건이 커밋 조건이며, 의도된 범위 축소는 PR 본문에 적는다.
 
    Agents catch design issues; this sequence catches mechanical failures.
 
    **검사가 초록인 것과 안전한 것은 다르다 — 범위를 먼저 센다** (2026-08-22 승격. 사례·근거 원문은 `~/.claude/skills/learned/guard-scope-narrower-than-target-set.md`)
 
-   자동 검사를 근거로 *"여기는 안전하다"*고 말하기 전에 — ①검사해야 할 것 전체를 **코드에서 직접** 센다(가드 파일을 보고 뽑지 않는다) ②**센 것들이 같은 종류인지** 확인한다(이름·문자열이 같아도 용도가 다를 수 있다) ③장치가 **보는 것**을 센다. 차집합이 0이 아니면 그 자리가 무방비다.
+   자동 검사를 근거로 *"여기는 안전하다"*고 말하기 전에 — ①검사해야 할 것 전체를 **코드에서 직접** 센다(가드 파일을 보고 뽑지 않는다) ②**센 것들이 같은 종류인지** 확인한다(이름·문자열이 같아도 용도가 다를 수 있다) ③장치가 **보는 것**을 센다. 차집합이 0이 아니면 그 자리가 무방비다. ★**같은 대상을 두 번 세어 값이 다르면 최근 값을 고르지 말고 멈춘다** (2026-09-05 승격 — P-70, sedomain #16 4회 + PMO #7 1회 독립 실증): 집계가 틀리는 자리는 세는 법이 아니라 **대상 목록과 명령 문언**이다 — 목록을 만드는 명령이 조용히 일부를 빼면 그 뒤 계산은 전부 정확하면서 답만 틀린다. 원문 학습 자산 `~/.claude/skills/learned/same-target-counted-twice-values-differ-stop.md`. ★**범위 — 가드·소비처 계수에 한정되지 않는다** (2026-09-13 sedomain 회부 11번 채택): **세는 대상이 무엇이든** 적용된다 — 「고쳐야 할 문서가 몇 개인가」·「회부 항목이 몇 개인가」 같은 일상 작업도 포함한다. ⇒ **건수를 문서·보고에 적을 때는 그것을 센 명령을 병기한다**(인계 파일 ④절 규약과 같은 축).
 
-   이 절차는 커밋 게이트에 한정되지 않는다 — 감사·리뷰에서 *"이건 이미 가드가 잡는다"*고 판단하는 순간에도 같다.
+   ★**계측 신호 요약** — 센 결과가 어느 쪽으로 치우쳐도 결론이 아니라 계측 재점검 신호다:
 
-   **"없다"는 검색 결과는 부재의 증거가 아니다 — 그 축에 안 걸렸다는 뜻이다** (2026-08-22 승격. 축 목록·사례 원문은 `~/.claude/skills/learned/absence-claim-needs-different-axis.md`)
+   - ① 0건·전건이 나오면 결론이 아니라 계측(명령·대상) 재점검 신호다 — 값을 쓰기 전에 명령을 바꿔 다시 잰다
+   - ② 「0건」을 적을 때는 검사한 개수(분모)를 함께 적는다
+   - ③ 「없다」를 적기 전에 그 도구가 기본으로 빼는 것(깊이 제한·무시 규칙·심볼릭 링크·디렉터리 등)을 한 줄 적는다
+   - ④ 지표가 「상태」인지 「마지막 기록」인지 가른다 — 언제 쓰였는지 물을 수 있으면 기록이다
+   - ⑤ 게이트 명령은 미충족 상태를 한 번 만들어 불통과를 확인한다(반증 입력이 형식 전체를 덮는지도 본다)
 
-   부재를 결론으로 적기 전에 — ①검색어의 **출처**를 적는다(내 문서에서 온 검색어는 원문의 이름이 아니다) ②**다른 축**으로 재확인한다(이름·내용 문구·범위·서식·어휘 — 같은 축에서 검색어 수만 늘리는 것은 재확인이 아니다) ③안 돈 축이 남으면 *"없다"* 대신 **"이 축으로는 못 찾았다, 나머지 미확인"**으로 적는다 — 상대가 반박할 좌표를 주는 문장만이 검증 가능하다.
+   > 상세·실증: `~/.claude/_reference/rules-history/common/development-workflow.md` §검사가 초록인 것과 안전한 것은 다르다 — 계측 신호·부재 판정 (2026-11-28 시나리오 B 이동)
 
    - 구현 완료 후 커밋 직전, 다음 두 agent를 **반드시** 실행한다. 빌드·타입체크·테스트 통과는 필요조건이나 충분조건이 아님.
      - **ecc:code-reviewer** — 모든 코드 변경에 필수 (§3.4 경량 경로 충족 시 생략 가능)
@@ -171,3 +192,5 @@ The Feature Implementation Workflow describes the development pipeline: research
    - Resolve any merge conflicts
    - Ensure branch is up to date with target branch
    - Only request review after these checks pass
+
+> 경위·실증: `~/.claude/_reference/rules-history/common/development-workflow.md` §Feature Implementation Workflow

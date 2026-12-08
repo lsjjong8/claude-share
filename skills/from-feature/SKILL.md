@@ -11,7 +11,7 @@ feature 브랜치 마무리 — PR 생성·머지·이슈 close + 브랜치/work
 
 > **삭제 권한 경계 (2026-07-29 사용자 지시)**: agent는 **브랜치 삭제와 worktree 삭제를 직접 실행하지 않는다**. 원격 branch 삭제(`git push origin --delete`)·로컬 branch 삭제(`git branch -D`)·worktree 삭제(`git worktree remove`, `Remove-Item`)는 모두 **PowerShell 명령 블록으로 출력**하고 사용자가 자기 환경에서 직접 실행한다. 권한 거부·실패 시 순서를 바꿔 재시도하지 않는다 (sedomain `.claude/rules/git-collaboration.md` §11 정합).
 
-> **PR 상태 뮤테이션 경계 (2026-08-08 개정, R5)**: 같은 원칙으로 **draft 해제 행위 일체(`gh pr ready`·REST·GraphQL `markPullRequestReadyForReview` 경유 포함)·`gh pr merge`·`gh pr close`·`gh pr review --approve`·리뷰어 해제도 agent가 실행하지 않는다** — agent에 허용된 PR 상태·리뷰어 구성 변경 뮤테이션은 Step 4.2의 Copilot 리뷰 신청 단 한 행위다(**정본: §"사용자 직접 vs Agent 경계 매트릭스"** — 본문 각 단계는 포인터만 둔다). **sedomain `git-collaboration.md` §12의 "동일 맥락 명시 지시 1회 예외"는 draft 해제에는 적용하지 않는다** — 사용자 지시가 있어도 agent는 명령 텍스트 제시로 갈음한다. **적용 범위: PO 개인 세션 한정** — 본 파일은 `~/.claude/skills/`에만 있어 팀원·클라우드 세션에는 저장소 §12(1회 예외 포함)가 그대로 적용되고, 클라우드 루틴 세션은 GitHub 클론에서 시작해 이 스킬을 읽지 못해 자동 신청이 붙지 않는다(전역화는 저장소 §12 개정 사안 — PMO 2026-08-07 하네스 감사 권고 반영).
+> **PR 상태 뮤테이션 경계 (2026-08-08 개정, R5)**: 같은 원칙으로 **draft 해제 행위 일체(`gh pr ready`·REST·GraphQL `markPullRequestReadyForReview` 경유 포함)·`gh pr merge`·`gh pr close`·`gh pr review --approve`·리뷰어 해제도 agent가 실행하지 않는다** — agent에 허용된 PR 상태·리뷰어 구성 변경 뮤테이션은 ★**Step 4.2 Copilot 리뷰 신청과 Step 4.3 사람 리뷰어 지정 두 행위이며, 둘 다 「추가」뿐이다**(2026-09-12 확장 — PO 지시 2026-09-08. **해제·제거는 종전대로 금지**)(**정본: §"사용자 직접 vs Agent 경계 매트릭스"** — 본문 각 단계는 포인터만 둔다). **sedomain `git-collaboration.md` §12의 "동일 맥락 명시 지시 1회 예외"는 draft 해제에는 적용하지 않는다** — 사용자 지시가 있어도 agent는 명령 텍스트 제시로 갈음한다. **적용 범위: PO 개인 세션 한정** — 본 파일은 `~/.claude/skills/`에만 있어 팀원·클라우드 세션에는 저장소 §12(1회 예외 포함)가 그대로 적용되고, 클라우드 루틴 세션은 GitHub 클론에서 시작해 이 스킬을 읽지 못해 자동 신청이 붙지 않는다(전역화는 저장소 §12 개정 사안 — PMO 2026-08-07 하네스 감사 권고 반영).
 
 > 각주: PR 생성 정책은 프로젝트 룰이 우선한다 — 예: sedomain-ex-system-modeler는 저장소 `.claude/rules/git-collaboration.md` §12가 agent의 `gh pr create --draft` 생성을 허용(draft 해제·머지는 사용자). 해당 룰이 있는 프로젝트에서는 본 skill의 "PR create 사용자 직접" 서술 대신 프로젝트 룰을 따른다.
 
@@ -159,9 +159,10 @@ state.json (`.claude/handoff/<id>.state.json`) `from_feature.phase` 필드 기�
    ├── **양쪽 형식 동시 제공 의무** — 사용자 환경(PowerShell 1차 + bash 2차) 양쪽 모두 ready-to-paste 작동 보장.
    │   PowerShell `` ` `` line continuation을 bash가 인식 못 해 인자 누락 사고 회피. `--base main` 명시 유지 (기본 브랜치라도 명시로 의도 고정).
    │
-   ├── **Copilot 리뷰어 포함 판정 (템플릿 생성 시점, agent)**: Step 4.2의 판정 기준(문서 전용 PR = 생략,
-   │   그 외 = 포함, 사용자 명시 지시 최우선)을 적용한다. 생략 판정이면 세 템플릿 모두에서
-   │   `--reviewer "@copilot"` 인자를 뺀 형태로 출력하고 생략 사유를 1줄 보고한다.
+   ├── **Copilot 리뷰어 포함 판정 — ★2026-09-12부터 이 단계에서 하지 않는다**: 세 템플릿에 `--reviewer`가
+   │   없으므로 「뺀 형태로 출력」할 대상이 사라졌다. 판정은 **Step 4.2가 전담**한다(문서 전용 PR = 생략,
+   │   그 외 = 포함, 사용자 명시 지시 최우선). 생략 판정이면 Step 4.2가 사유를 1줄 보고한다.
+   │   ★**사람 리뷰어 계획은 이 단계에서 고지·승인받는다** — 실제 지정은 Step 4.3이 한다(계획에 없는 인물은 지정하지 않는다).
    │
    ├── 권고안 1 — PowerShell (1차 사용 환경):
    │   ```powershell
@@ -169,7 +170,6 @@ state.json (`.claude/handoff/<id>.state.json`) `from_feature.phase` 필드 기�
    │     --base main `
    │     --head feature/<name> `
    │     --title "<commit subject 한글>" `
-   │     --reviewer "@copilot" `
    │     --body-file .claude/handoff/pr-body-<branch>.md
    │   ```
    │
@@ -179,13 +179,16 @@ state.json (`.claude/handoff/<id>.state.json`) `from_feature.phase` 필드 기�
    │     --base main \
    │     --head feature/<name> \
    │     --title "<commit subject 한글>" \
-   │     --reviewer "@copilot" \
    │     --body-file .claude/handoff/pr-body-<branch>.md
    │   ```
    │
    ├── 권고안 3 — Shell-agnostic 단일 라인 (양쪽 환경 fallback):
-   │   `gh pr create --draft --base main --head feature/<name> --title "<...>" --reviewer "@copilot" --body-file .claude/handoff/pr-body-<branch>.md`
+   │   `gh pr create --draft --base main --head feature/<name> --title "<...>" --body-file .claude/handoff/pr-body-<branch>.md`
    │
+   │
+   ├── ★**생성 명령에 `--reviewer`를 넣지 않는다** (2026-09-12 — PO 지시 2026-09-08): 리뷰어는 **생성 뒤** Step 4.2(코파일럿)
+   │   → Step 4.3(사람) 순서로 REST로만 붙인다. 생성 시점에 붙이면 사용자가 UI 버튼으로 코파일럿을 뒤에 추가하게 되고,
+   │   그 순간 **사람 리뷰어 요청이 교체로 사라진다.** 붙이는 자리를 한 곳으로 모으는 것이 순서 강제의 수단이다
    ├── 경로 표기: `/tmp/` Unix 표기 회피 — `.claude/handoff/pr-body-<branch>.md` 프로젝트 영역 사용
    │   (기존 영속 패턴 `pr-body-eslint-phase0-shared-config.md`·`pr-body-hwpx-bundle.md`·`pr203-body-2026-05-25.md` 정합).
    ├── `--title` 인자 필수 — gh CLI는 commit subject 자동 추출 안 함. 명시 누락 시 사용자에게 대화형 prompt 발생.
@@ -241,14 +244,31 @@ state.json (`.claude/handoff/<id>.state.json`) `from_feature.phase` 필드 기�
    │   ├── reviewRequests에 Copilot 존재 **OR** reviews에 `copilot-pull-request-reviewer` 제출 이력 존재 → 완료 간주, 신청하지 않음
    │   └── ⚠ reviewRequests 단독 판정 금지 — Copilot이 리뷰를 제출하면 요청이 소진되어 목록에서 빠진다. reviews를 함께 보지 않으면 "부재" 오판 → 재신청 → 불필요한 재리뷰 루프
    ├── **신청 (둘 다 부재 + 신청 대상일 때만, 1회)**:
-   │   ├── 주 경로: `gh pr edit <N> --add-reviewer "@copilot"` (공식 문서화 명령 — gh 2.89 실증 2026-08-07)
-   │   ├── 주 경로 실패 시 대체 1회: `gh api repos/:owner/:repo/pulls/<N>/requested_reviewers -f "reviewers[]=copilot-pull-request-reviewer[bot]"`
-   │   │   (REST — PR #1038 실증 2026-08-07. 봇 로그인 문자열 의존이라 주 경로보다 깨지기 쉬움 — 대체 전용)
+   │   ├── ★주 경로 (2026-09-06 교체 — PMO 채택, sedomain #17 회부): `gh api -X POST repos/:owner/:repo/pulls/<N>/requested_reviewers -f "reviewers[]=copilot-pull-request-reviewer[bot]"`
+   │   │   (REST는 **추가**다 — 기존 사람 리뷰어 요청을 보존. PR #1038 실증 2026-08-07)
+   │   ├── 대체 1회 — **`gh pr view <N> --json reviewRequests`가 빈 배열일 때만**: `gh pr edit <N> --add-reviewer "@copilot"`
+   │   │   ⚠ `--add-reviewer`는 이름과 달리 **교체**다 — 기존 사람 리뷰어 요청을 지우고 timeline에 `review_request_removed`를 남긴다(sedomain 실측 2026-08-22·09-04, 사내 PR에서 `@<리뷰어>` 요청 삭제 → REST로 복구). 규칙(`git-collaboration.md` §12)에 이미 적혀 있었는데도 걸렸다 — **스킬이 그 명령을 손에 쥐여 주는 한 규칙은 못 막는다**. 그래서 주 경로 자체를 바꿨다
    │   ├── 재조회로 reviewRequests 반영 검증
    │   └── state.json `from_feature.copilot_review_requested_at = <ISO>` 기록 (기록용 — 판정 근거로 쓰지 않는다)
    ├── **둘 다 실패 시 (권한·gh 구버전·Enterprise Server 등)**: 재시도 금지. fail-open — 실패 원인 + 수동 명령(위 두 형태 또는 GitHub UI 경로) 제시,
    │   state.json `copilot_review_request_failed = <사유>` 기록 후 진행 차단 없이 대기
-   ├── **신청 후 대기 (R3 — CRITICAL)**: 리뷰 도착 폴링·자동 fetch 금지 (2026-05-29 결정 유지 — 폐기된 것은 '결과 자동 수집'이며
+   ├── **신청 후 대기 (R3 — CRITICAL, 2026-09-20 개정: Copilot 한정 완화)**: 금지의 대상은 **사람 리뷰**다. (2026-11-25 씽크북판에서 합침)
+   │   ★**가르는 축은 「기다리는 대상이 기계인가 사람인가」** — 기계는 반드시 오고 끝난 시점이 판정되지만, 사람은 둘 다 성립하지 않는다.
+   │   ├── **사람 리뷰 — 종전대로 폴링 금지** (2026-05-29 결정 그대로). 며칠이 걸릴 수 있어 대기가 성립하지 않는다.
+   │   │   사용자가 "리뷰 왔어"라고 알려 줄 때 시작한다. **편의를 이유로 뒤집지 않는다.**
+   │   ├── **Copilot 리뷰 — 워크플로 run 종료까지 대기 허용**. 신청하면 `Running Copilot Code Review` **워크플로 run 이 생성**되고
+   │   │   그 run 의 완료가 리뷰 도착의 기계 신호다. 2026-09-20 실측(PR #2128): 신청 `00:20:03` → run 생성 `00:20:11`
+   │   │   → 완료 `00:23:11`(**3분 0초**) → 그 시점에 리뷰 1건·인라인 3건이 이미 도착해 있었다.
+   │   │   ├── 대기는 **백그라운드 실행**으로 한다 — 세션을 붙잡지 않는다:
+   │   │   │   `until gh run list --branch <브랜치> --json name,status --jq '.[]|select(.name=="Running Copilot Code Review")|.status' | grep -q completed; do sleep 30; done`
+   │   │   ├── **상한 15분.** 넘으면 대기를 끝내고 사용자에게 보고한 뒤 trigger phrase 를 기다린다(fail-open — 진행을 막지 않는다)
+   │   │   ├── **run 이 아예 안 생기면 기다리지 않는다** — 신청이 안 걸린 것이므로 즉시 보고한다.
+   │   │   │   ⚠ 판정은 `gh run list` 로 한다 — `reviewRequests` 는 Copilot 을 빈 배열로 보여 줄 수 있다(Step 4.2 위 주의 참조)
+   │   │   └── state.json `from_feature.copilot_review_run_completed_at = <ISO>` 기록(선택 필드)
+   │   └── ★**완화된 것은 「언제 시작하는가」뿐이고 「무엇을 하는가」는 그대로다** — Step 4.5 의 평가·사용자 컨펌·응답 코멘트·resolve 절차를
+   │       한 단계도 건너뛰지 않는다. 2026-05-29 결정이 막으려던 것은 **사람 판단 없는 자동 수용**이지 대기 자체가 아니었다.
+   │       trigger phrase 진입 경로도 그대로 살아 있다 — 사용자가 먼저 말하면 run 대기를 건너뛰고 바로 Step 4.5 로 간다
+   │   종전 (2026-09-20 완화 전, 사람 리뷰에는 그대로 유효): 리뷰 도착 폴링·자동 fetch 금지 (2026-05-29 결정 유지 — 폐기된 것은 '결과 자동 수집'이며
    │   본 단계의 '요청 행위'와 다르다). 즉시 정지하고 trigger phrase("코파일럿 리뷰 대응/처리/반영")로 Step 4.5 진입을 기다린다
    ├── **Step 4.7 진입 조건 정합**: 자동 생략(`copilot_review_skipped`) 시 Step 4.7의 "사용자 명시 생략 컨펌"과 동급 인정
    ├── 계정 컨텍스트: PR·리뷰 조작은 gh(회사 계정), 커밋·브랜치는 git(개인 저자) — 정본 `~/.claude/rules/common/git-workflow.md` §계정 세팅 (여기 재서술 금지)
@@ -256,14 +276,78 @@ state.json (`.claude/handoff/<id>.state.json`) `from_feature.phase` 필드 기�
        "Copilot 리뷰 신청" 행(주/대체 두 형태)뿐이다. draft 해제·머지·클로즈·리뷰 승인·리뷰어 해제는 행위 기준 일체 금지(서두 blockquote).
        기존 Step 4.5의 응답 코멘트·thread resolve(`gh api`, 사용자 항목별 컨펌 후)는 별개 층위로 종전 유지
 
+4.3. 사람 리뷰어 지정 (agent 자동 — ★**Step 4.2 뒤에만**. 2026-09-12 신설, PO 지시 2026-09-08)
+   ├── **왜 순서가 고정인가**: 코파일럿을 UI 버튼으로 **나중에** 붙이면 사람 리뷰어 요청이 사라진다 — 두 경로가 리뷰어 목록을
+   │   더하는 것이 아니라 **바꾸기** 때문이다. PO 지시 원문: *"draft-pr 생성 후에 copilot 리뷰부터 요청하고 리뷰어를 다음에
+   │   지정하면 기존 리뷰어들이 삭제되지 않음 … 그럼 사용자 입장에서도 코파일럿 버튼을 누를 필요가 없어지니까 근본적인 원인이
+   │   제거 되는 것 같네."*
+   │   ⇒ ★**경고문을 더 쓰지 않고 순서를 스킬이 정한다.** 규칙(`git-collaboration.md` §12)에 「`--add-reviewer`는 교체다」가
+   │   이미 있었는데도 사내 PR에서 걸렸다 — 규칙은 읽는 시점이 실행 시점이 아니고, **스킬은 실행 시점에 명령을 손에 쥐여 준다.**
+   │   Step 4(생성)에서 `--reviewer`를 뺀 것도 같은 이유다: 리뷰어를 붙이는 자리를 4.2·4.3 두 곳으로 모아 순서가 고정된다
+   ├── **대상**: Step 4에서 **이미 고지·승인받은 리뷰어 계획**. ★그 자리에서 새로 고르지 않는다 — 계획에 없으면 사용자에게 묻는다
+   ├── **명령 (REST · 한 명씩)**: `gh api -X POST repos/:owner/:repo/pulls/<N>/requested_reviewers -f "reviewers[]=<login>"`
+   │   ├── ★**`@` 접두를 붙이지 않는다** — 붙이면 GraphQL 로그인 조회가 실패해 **리뷰어 지정만 조용히 빠진다**(PR 자체는
+   │   │   성공하므로 놓치기 쉽다. 학습 자산 `gh-reviewer-flag-rejects-at-prefix`, PR #1649 실증)
+   │   ├── ★**`gh pr edit --add-reviewer`도, `--reviewer` 반복도 쓰지 않는다** — 전자는 **교체**이고 후자는 **마지막 한 명만** 반영된다
+   │   └── 팀 리뷰어는 `-f "team_reviewers[]=<slug>"`
+   ├── **확인 (★`reviewRequests` 단독 판정 금지)**: timeline의 `review_requested` 이벤트로 본다 —
+   │   `gh api repos/:owner/:repo/issues/<N>/timeline --jq '[.[]|select(.event=="review_requested")|.requested_reviewer.login]'`
+   │   코파일럿이 리뷰를 제출하면 요청이 소진돼 `reviewRequests`에서 빠지므로 그 목록만 보면 **「부재」로 오판**한다(Step 4.2의 같은 함정)
+   ├── ★**리뷰 처리 후 재확인 1회 (2026-09-13 신설 — sedomain 회부 6번 조건부 채택)**: Step 4.5/4.6에서 코파일럿 리뷰를 처리한 뒤,
+   │   위 timeline 명령을 **한 번 더** 돌려 Step 4.3에서 붙인 사람이 전부 남아 있는지 본다. 빠진 사람이 있으면 **REST로 다시 넣는다**(같은 명령).
+   │   ⚠**무조건 「복원 절차」를 두지 않는다** — 회부서는 *"리뷰 제출로 기존 리뷰어 요청이 전부 소비된다"*며 기록→요청→복원 3단계를 제안했으나,
+   │   ★**빠짐의 원인이 「제출로 소진」이 아니라 「`--add-reviewer` 교체」였다**(학습 자산 `gh-reviewer-flag-rejects-at-prefix` §추기 — PR #1644에서 이미 리뷰를 제출한 사람이 교체로 빠졌다).
+   │   2026-09-12 개정으로 **주 경로가 REST(추가)이고 생성 명령에서 `--reviewer`를 뺐으므로 그 원인은 제거됐다.** 남은 것은 UI 경로 등 외부 요인뿐이라
+   │   **확인 한 번**으로 족하고, 3단계 절차는 아직 일어나지 않은 일에 대한 장치다(YAGNI). 확인에서 실제로 빠짐이 나오면 그때 절차로 올린다
+   ├── ★**원 리뷰어 생존 확인 — 빠졌으면 재지정** (2026-09-20 신설, agent 자동. 2026-11-25 씽크북판에서 합침 — 위 「리뷰 처리 후 재확인 1회」의 timeline 판정 보강):
+   │   │   리뷰 처리가 끝나면 **사람 리뷰어가 그대로 있는지** 확인한다. Copilot 요청이 UI 로 들어간 회차에서는 무료 플랜 인원 제한에
+   │   │   걸려 기존 사람 리뷰어가 밀려나 있을 수 있다(`git-collaboration.md` §12 — 그래서 요청 순서를 Copilot 먼저로 둔다).
+   │   │   ├── **판정은 timeline 으로 한다.** `reviewRequests` 는 요청 이력을 보여 주지 않아 「원래 있었는데 빠진 것」을 못 가른다.
+   │   │   │   한 줄로 실행(역슬래시 줄바꿈은 PowerShell 에서 실패):
+   │   │   │   `gh api repos/:owner/:repo/issues/<PR번호>/timeline --paginate --jq '.[]|select(.event|test("review_request"))|"\(.created_at) \(.event) 대상=\(.requested_reviewer.login) 행위자=\(.actor.login)"'`
+   │   │   ├── `review_request_removed` 가 **0건이면 재지정할 것이 없다** — 그대로 Step 4.6 으로 간다(없는 일을 만들지 않는다).
+   │   │   │   2026-09-20 실측(PR #2128, Copilot 먼저 요청): 제거 0건 · 사람 2명 생존 → 재지정 불요.
+   │   │   │   반례 2026-09-18(PR #2095, 사람 먼저): 같은 초에 2명 제거 → 재지정 필요했다
+   │   │   ├── 제거가 있으면 **REST 로 한 명씩** 되살린다 — `--add-reviewer` 는 교체라 쓰지 않는다(위 Step 4.2 주 경로와 같은 이유):
+   │   │   │   `gh api -X POST repos/:owner/:repo/pulls/<N>/requested_reviewers -f "reviewers[]=<handle>"`
+   │   │   └── ⚠ **제거를 보고 「그 명령의 부작용」이라 단정하지 말 것** — 같은 초의 제거·추가는 명령 부작용과 사람의 의도적 조작이
+   │   │       똑같이 보인다. **행위자(`actor.login`)를 본다.** 사람이 뗀 것이면 되살리지 말고 사용자에게 확인한다
+   │   │       (2026-09-05 에 이 자리를 「명령 부작용」으로 단정했다가 행위자 확인으로 철회한 전례가 있고, 2026-09-15 에 같은 오판이 재발했다)
+   ├── **권한 경계**: ★**추가만 허용 · 해제(remove)는 금지.** 이 사고의 피해가 「지워진 것」이었으므로 지우는 권한은 주지 않는다.
+   │   정본은 §"사용자 직접 vs Agent 경계 매트릭스"
+   └── ⚠**미측정 1건 (첫 적용 회차에 재고 이 줄을 갱신한다)**: PO 지시의 「코파일럿 **lite**」를 REST로 고를 수 있는지 재지 않았다
+       (sedomain #17 회부 §6). REST 신청이 UI 버튼과 같은 검토 수준인지 확인되지 않았다 — 다르면 그 회차에 PMO로 회부한다
+
 4.5. Copilot 리뷰 manual handler (trigger phrase 진입, agent 자동 + 사용자 컨펌)
-   ├── **진입 조건 (trigger phrase 고정 매칭)**:
+   ├── **진입 조건 (경로 2개 — 둘 중 먼저 성립하는 쪽)** (2026-11-25 씽크북판에서 합침 — 종전 「trigger phrase 고정 매칭」 단일 경로에 (가) run 완료 자동 진입을 더함):
    │   ├── Step 4.2 자동 신청(또는 사용자 manual 요청) → Copilot 리뷰 완료
-   │   ├── 사용자가 trigger phrase 전송 시 본 단계 진입. 매칭은 정확 매칭 (fuzzy X, false positive 회피):
+   │   ├── **(가) run 완료 자동 진입** (2026-09-20 신설 — Step 4.2 R3 완화와 한 쌍):
+   │   │   Step 4.2 의 백그라운드 대기에서 `Running Copilot Code Review` run 이 `completed` 가 되면 본 단계로 바로 들어간다.
+   │   │   ⚠ **자동인 것은 진입뿐이다** — 아래 평가·사용자 컨펌·응답 코멘트·resolve 는 그대로 전부 거친다.
+   │   │   ⚠ ★**인라인 코멘트가 0건인 것은 「지적 없음」이 아니다 — 개요 산문을 먼저 읽는다** (2026-10-19 개정).
+   │   │       종전 문언은 *"run 이 completed 인데 인라인 코멘트가 0건이면 「지적 없음」이며 Step 4.6 으로 넘긴다"* 였고,
+   │   │       **그대로 적용하면 실제 결함을 통째로 넘긴다.** Copilot 은 좌표를 못 잡는 지적(문서 서술이 코드와 다름 등)을
+   │   │       **개요 산문에만** 적고 인라인을 0건으로 둔다. 심지어 구조화 필드가 `No open issues` 여도 산문은 정정을 요구한다.
+   │   │       ├── **판정 순서**: ①인라인·스레드 0건을 세 축으로 확인(`pulls/<N>/comments` · 리뷰별 `reviews/<id>/comments` ·
+   │   │       │   GraphQL `reviewThreads`) ②**리뷰 본문(개요)의 산문과 판정 등급을 읽는다** ③산문이 **검증 가능한 주장**을
+   │   │       │   하고 있으면(「A 가 실제 구현과 다르다」 류) 그 주장을 **코드로 대조**한 뒤 평가표에 올린다
+   │   │       ├── **판정 등급이 「Needs a closer look」·「Request changes」면 인라인 0건이어도 넘기지 않는다.**
+   │   │       │   「Looks good」 + 인라인 0건 + 산문에 주장 없음, 이 셋이 모두 성립할 때만 Step 4.6 으로 직진한다
+   │   │       ├── 산문이 좌표를 주지 않으므로 **대조 대상을 내가 뽑아야 한다** — 내가 이 PR 에서 주장한 문장들(doc·PR 본문의
+   │   │       │   "~한다" 서술)을 목록으로 만들고 각각을 코드와 맞춰 본다. 파일·행이 문턱을 넘으면 조사 서브에이전트
+   │   │       │   (`model: "sonnet"`)에 「문장 ↔ 코드」 대조만 맡기고 **판정은 세션이 한다**
+   │   │       └── **스레드가 없으면 응답은 PR 일반 코멘트로 한다**(`gh pr comment`) — resolve 할 스레드가 애초에 없다.
+   │   │           이때도 지적별 처리 결과(수용/미수용·근거)를 남기는 의무는 그대로다
+   │   │       ★**실증 (2026-10-19 · PR #2815)**: 인라인 0건 · `No open issues` · 등급 「Needs a closer look」 · 산문 한 문장
+   │   │       (*"검증 근거와 초기화·쪽 나눔 동작 설명이 실제 구현과 달라 정정이 필요합니다"*)였다. 대조하니 **세 갈래 모두
+   │   │       사실**이었다 — 초기화가 구성형 슬롯 전용인데 한정 없이 적혔고, 서로 다른 두 근거가 한 문장에 묶였고,
+   │   │       배선 좌표·심볼 이름 2건이 틀렸다. 종전 조항대로면 셋 다 통과했다
+   │   ├── **(나) trigger phrase 진입** (종전 유지). 사용자가 먼저 말하면 run 대기를 건너뛰고 즉시 진입. 정확 매칭 (fuzzy X, false positive 회피):
    │   │   - "코파일럿 리뷰 대응" / "코파일럿 리뷰 대응해줘"
    │   │   - "코파일럿 리뷰 처리" / "코파일럿 리뷰 처리해줘"
    │   │   - "코파일럿 리뷰 반영" / "코파일럿 리뷰 반영해줘"
-   │   └── trigger 부재 시 본 단계 미실행 — Step 4.7 CI 게이트 진입 차단 (Copilot 리뷰 요청 안 한 경우는 사용자 명시 "Copilot 리뷰 생략" 컨펌 후 skip 가능)
+   │   └── 두 경로가 모두 불발이면 본 단계 미실행 — Step 4.7 CI 게이트 진입 차단
+   │       (Copilot 리뷰 요청 안 한 경우는 사용자 명시 "Copilot 리뷰 생략" 컨펌 후 skip 가능)
    │
    ├── **리뷰 fetch (agent 자동)**:
    │   ├── 상위 리뷰: `gh pr view <N> --json reviews --jq '.reviews[] | select(.author.login=="copilot-pull-request-reviewer")'`
@@ -336,7 +420,9 @@ state.json (`.claude/handoff/<id>.state.json`) `from_feature.phase` 필드 기�
    └── state.json `from_feature.copilot_review_processed_at = <ISO>` 갱신 (schema 선택 확장 필드)
 
 4.6. 리뷰 처리 후 갈래 제시 (agent는 권고·menu paste만 — 선택은 사용자)
-   ├── 진입: Step 4.5 완료(모든 thread 처리) 시 자동. Copilot 지적 0건(리뷰 제출됐으나 코멘트 없음)이면 Step 4.5 없이 본 단계 직진
+   ├── 진입: Step 4.5 완료(모든 thread 처리) 시 자동. **「지적 0건」 판정은 Step 4.5 의 ⚠ 조항을 따른다** — 인라인 0건만으로는
+   │   직진 조건이 아니고, 「Looks good」 + 인라인 0건 + 개요 산문에 검증 가능한 주장 없음 셋이 모두 성립해야 한다(2026-10-19 개정. 2026-11-25 씽크북판에서 합침).
+   │   종전: Copilot 지적 0건(리뷰 제출됐으나 코멘트 없음)이면 Step 4.5 없이 본 단계 직진 — 위 조건을 채울 때만 유효
    ├── **"수정 사항 없음" 판정 근거**: Step 4.5 처리 결과에 (a) fix commit 항목이 0건 (전부 (b) carry-over 또는 (c) false positive) — 또는 Copilot 지적 자체가 0건
    ├── menu paste 양식:
    │   ```
@@ -497,6 +583,10 @@ state.json (`.claude/handoff/<id>.state.json`) `from_feature.phase` 필드 기�
    └── 완료(또는 skip·실패 기록) → Step 8 진입
 
 8. Orphan branch + worktree scan + 출력 batch (agent 자동)
+   ├── ★★**주체 한정 (2026-09-13 개정 — PO 발의 2026-09-10, sedomain 회부 14번 채택)**: **전역 orphan 점검은 기능 브랜치 종결 세션이 하지 않는다.**
+   │   ├── **종결 세션(이 스킬을 도는 세션)**: 자기 브랜치·워크트리만 본다. 전역 스캔을 돌리지 않고 **「전역 점검은 메인 세션 몫」 한 줄**만 보고한다. Step 9 cleanup 블록은 종전대로 낸다
+   │   ├── **메인 세션**: 전역 스캔을 **주 1회 또는 세대 교체 직전**에 모아 돌린다. 그때가 판정할 맥락(진행 중 PR·다른 트랙 작업)이 모여 있는 유일한 지점이다
+   │   └── 근거: PO 지적 *"매번 블로킹되는 불필요한 작업"*. 기능 하나 끝낼 때마다 원격 브랜치 131개·PR 1,384건을 훑는 것은 그 기능과 무관하고, **종결 세션에는 남의 브랜치를 판정할 맥락이 없다**(그래서 「유지」로 넘기거나 거짓 양성을 보고하게 된다)
    ├── ⚠ 자기 브랜치·워크트리가 목록에 보이는 것은 정상(2026-08-08 재편으로 본 scan이 cleanup보다 앞) — 별도 오탐 아님, Step 9 블록에 통합 제시
    ├── Orphan branch scan (§"Orphan Branch Scan" 본문):
    │   ├── gh api로 origin branch 목록 fetch
@@ -514,8 +604,12 @@ state.json (`.claude/handoff/<id>.state.json`) `from_feature.phase` 필드 기�
    │   ("post-workflow 미완 — 추후 재실행 필요" 표기와 함께) — cleanup 미제시 고착 방지
    ├── **멱등 가드**: state.json `cleanup_completed_at` 존재 + 읽기 전용 재조회로 잔존 0건이면 블록 재제시 생략("이미 정리 완료" 보고)
    │
+   ├── ★**자기 워크트리는 이 세션이 닫힌 뒤에 지운다 (2026-09-13 신설 — sedomain 회부 5번 부분 채택)**:
+   │   ├── **세션이 자기 워크트리를 점유하므로 `git worktree remove`는 원리적으로 항상 실패한다**(`Directory not empty`). 실증 2건(2026-09-07·09-08)
+   │   ├── ⇒ 블록에 **「이 세션을 닫은 뒤 실행」**을 명시한다. 실패하면 **그 실패는 정상**이며 재시도·순서 변경으로 풀 문제가 아니다
+   │   └── ⚠**회부서의 전제 한 줄은 정정한다**: *"작업 세션이 자기 워크트리 삭제를 시도한다"* — 이 스킬은 **이미** 서두(§삭제 권한 경계, 2026-07-29)와 Step 7(*"워크트리 삭제를 전제하는 단계는 없다"*)에서 agent 실행을 금지하고 있다. 실패 2건은 스킬이 시킨 것이 아니라 **출력된 블록을 세션이 살아 있는 동안 실행한 것**이다. 고칠 자리는 주체가 아니라 **실행 시점 표기**였다
    ├── **삭제 명령 블록 출력 (agent는 출력만 — 실행 금지)**:
-   │   agent는 아래 PowerShell 블록을 실제 값(`<name>`·`<worktree-path>`·메인 저장소 절대 경로)으로 채워 출력하고,
+   │   agent는 아래 PowerShell 블록을 ★**실제 값으로 채워** 출력하고(자리표시자 `<name>`·`<worktree-path>`를 남기지 않는다 — PowerShell이 `<`를 리다이렉션으로 읽어 실행 전에 깨진다. [`~/.claude/rules/environment.md`](../../rules/environment.md) §사용자에게 명령을 줄 때),
    │   사용자가 자기 PowerShell 터미널에서 직접 실행한다. agent가 이 명령들을 Bash 도구로 실행하지 않는다.
    │   ⚠ 사용자가 머지 전에 이 워크트리를 이미 제거했다면(예외 경로 — Step 4 참조), 아래 (가) 블록의 1)~2)는 생략하고 3) 로컬 branch 삭제부터 실행한다.
    │   ⚠ **소유권 재측정 (필수, 블록 채우기 직전)**: `git -C '<메인 저장소 절대 경로>' branch --show-current` 로 메인 저장소 체크아웃의 **현재** 브랜치를 다시 잰다 — Pre-flight(Step 1)에서 잰 값을 재사용하지 않는다. 측정 시점과 제시 시점 사이 다른 세션이 그 체크아웃의 브랜치를 바꿀 수 있다(여러 세션이 번갈아 쓰는 메인 저장소 실증 — 학습 `cleanup-block-must-match-unowned-checkout`).
@@ -613,7 +707,8 @@ state.json (`.claude/handoff/<id>.state.json`) `from_feature.phase` 필드 기�
 | PR body 초안 (/tmp) | ✅ | — |
 | Push (git push -u) | ✅ (사용자 컨펌 후) | 또는 사용자 |
 | gh pr create | ❌ | ✅ |
-| Copilot 리뷰 신청 (Step 4.2) — 주: `gh pr edit <N> --add-reviewer "@copilot"` / 대체(주 실패 시 1회): `gh api repos/:owner/:repo/pulls/<N>/requested_reviewers -f "reviewers[]=copilot-pull-request-reviewer[bot]"` | ✅ (판정·확인·신청·검증 자동 — PR 상태·리뷰어 구성 변경 뮤테이션 중 **유일 허용 행위**. gh 2.89 실증·REST PR #1038 실증, 2026-08-07) | 옵트아웃·수동 재요청 결정 |
+| Copilot 리뷰 신청 (Step 4.2) — 주: `gh api -X POST repos/:owner/:repo/pulls/<N>/requested_reviewers -f "reviewers[]=copilot-pull-request-reviewer[bot]"`(추가) / 대체(reviewRequests가 비었을 때만 1회): `gh pr edit <N> --add-reviewer "@copilot"`(교체 — 2026-09-06 주·대체 맞바꿈) | ✅ (판정·확인·신청·검증 자동 — PR 상태·리뷰어 구성 변경 뮤테이션 중 **유일 허용 행위**. gh 2.89 실증·REST PR #1038 실증, 2026-08-07) | 옵트아웃·수동 재요청 결정 |
+| **사람 리뷰어 지정 (Step 4.3)** — `gh api -X POST repos/:owner/:repo/pulls/<N>/requested_reviewers -f "reviewers[]=<login>"`(추가 · 한 명씩 · `@` 접두 없이) | ✅ (**Step 4에서 고지·승인된 리뷰어 계획대로만** 실행. ★**추가만 허용 — 해제(remove)는 금지**. 2026-09-12 신설, PO 지시 2026-09-08) | 리뷰어 계획 고지·승인 · 계획에 없는 인물 지정 · 리뷰어 해제 |
 | draft 해제(`gh pr ready`·REST·GraphQL `markPullRequestReadyForReview`)·머지·클로즈·리뷰 승인·리뷰어 해제 | ❌ **행위 기준 일체 금지** (ready = 사실상 머지 승인. §12 "1회 예외"도 draft 해제엔 비적용) | ✅ |
 | Copilot 리뷰 fetch + 피드백 표 + reply + resolve (Step 4.5) | ✅ (trigger phrase 후) | trigger 전송만 |
 | 워크트리 조기 정리 (PR 등록 직후) | ❌ 폐기 — 머지 전까지 워크트리 유지 (2026-08-03 정정) | 슬롯 부족 시 사용자 판단 |
@@ -646,12 +741,14 @@ gh api repos/:owner/:repo/branches --paginate \
   | jq -r '.[] | select(.name | startswith("feature/")) | .name' \
   > /tmp/all-feature-branches.txt
 
-gh pr list --state all --json headRefName --jq '.[].headRefName' \
+gh pr list --state all --limit 2000 --json headRefName --jq '.[].headRefName' \
   > /tmp/pr-branches.txt
 
 # diff = orphan (PR 미생성)
 comm -23 <(sort /tmp/all-feature-branches.txt) <(sort /tmp/pr-branches.txt)
 ```
+
+★**`--limit 2000`이 빠지면 결과가 거짓이다 (2026-09-13 정정 — sedomain 회부 14번 채택)**: `gh pr list`의 **기본 limit은 30**이다. PR이 수백·수천 건인 저장소에서 비교 대상 목록이 30건으로 잘리면, **PR이 있는 브랜치가 orphan으로 잡힌다.** sedomain 실측: 기본값으로 orphan 12건이 나왔고 전수(PR 1,384건)로 재산출하니 **진짜 7건 · 거짓 양성 5건(42%)**이었다 — 진행 중 PR과 이미 통합된 PR이 섞여 있었다. ⇒ **목록을 만드는 명령이 조용히 일부를 빼면 그 뒤 계산은 전부 정확하면서 답만 틀린다**([`~/.claude/rules/common/development-workflow.md`](../../rules/common/development-workflow.md) §3.5 「두 번 세어 값이 다르면 멈춘다」의 실례).
 
 orphan 발견 시 사용자에게 표로 보고. 사용자 결정 (delete or 유지). **delete 결정 시 agent는 실행하지 않고 아래 블록만 출력**:
 
@@ -672,7 +769,7 @@ git worktree list --porcelain \
   | sort > /tmp/active-worktree-branches.txt
 
 # 머지 끝난 PR 의 head branch 목록
-gh pr list --state merged --limit 200 --json headRefName --jq '.[].headRefName' \
+gh pr list --state merged --limit 2000 --json headRefName --jq '.[].headRefName' \
   | sort > /tmp/merged-branches.txt
 
 # 교집합 = orphan worktree (이미 머지된 branch에 붙어 있는 worktree)
@@ -785,7 +882,10 @@ git branch -D feature/<name-1>   # worktree 제거 후에 실행
 
 | 날짜 | 변경 | 사유 |
 |------|------|------|
+| 2026-10-19 (2026-11-25 씽크북판에서 합침) | Step 4.5 (가) 의 ⚠ 조항 교체 — 「인라인 0건이면 지적 없음 → Step 4.6」을 **「개요 산문과 판정 등급을 먼저 읽고, 검증 가능한 주장이 있으면 코드로 대조한다」**로 고침. 직진 조건을 「Looks good + 인라인 0건 + 산문 주장 없음」 셋 모두로 조이고, 스레드가 없을 때의 응답 경로(PR 일반 코멘트)를 명시. Step 4.6 진입 줄도 이 조항을 가리키게 정정 | PR #2815 실증 — 인라인 0건·구조화 필드 `No open issues`·등급 「Needs a closer look」인데 **개요 산문의 지적 세 갈래가 전부 사실**이었다(초기화 범위 한정 누락 · 서로 다른 두 근거를 한 문장에 묶음 · 배선 좌표·심볼 이름 2건 오류). 종전 조항을 그대로 적용하면 셋 다 통과한다 — **Copilot 은 좌표를 못 잡는 지적을 산문에만 적는다**는 것이 조항의 전제에서 빠져 있었다. PO 컨펌 후 개정 |
 | 2026-08-11 | Step 9 cleanup 블록 결함 3건 수정: ① 블록 채우기 직전 대상 체크아웃(메인 저장소) 브랜치 재측정 추가 — (나)는 본인 `feature/<name>`이 아니면 블록 전체를 파일 단위 되돌리기(`git restore`)로 대체, (가)는 `main`이 아니면 5) 로컬 sync만 제외 ② 원격 branch 삭제 줄에 `git ls-remote --heads origin` 실존 확인 게이트 추가(실존할 때만 포함, "오류 무시" 안내 제거) ③ worktree 삭제 fallback에 `cmd /c rmdir /s /q`(경로별 반복 호출) 추가 + 명령 연결은 `;`로 고정(PowerShell 5.1 `&&` 미지원) — 경계 매트릭스에 재측정 행 추가 | 학습 `cleanup-block-must-match-unowned-checkout`(2026-08-11) — 여러 세션이 번갈아 쓰는 메인 저장소가 작업 중 다른 세션의 PR 브랜치로 바뀌어 있어, 템플릿을 그대로 채웠다면 남의 체크아웃에 `git checkout main`을 제시할 뻔했다. 같은 날 PR #1109에서 문서 전용 PR의 원격 브랜치 잔존(`docs/claude-skill-rules-1811`), PowerShell 5.1의 `&&` 미지원, `cmd /c rmdir /s /q`의 다중 경로 미지원을 각각 실증 |
+| 2026-09-06 | Step 4.2 주·대체 경로 맞바꿈 — 주 = REST `requested_reviewers` POST(추가), 대체 = `gh pr edit --add-reviewer`(교체, `reviewRequests` 빈 배열일 때만). 계기: 사내 PR에서 `--add-reviewer "@copilot"`이 사람 리뷰어 요청을 지움(sedomain #17 회부 → PMO #8 채택). 교훈: 규칙에 함정이 적혀 있어도 스킬이 그 명령을 지시하면 실행 시점에 스킬이 이긴다 — 규칙이 아니라 스킬을 고쳐야 재발이 멎는다(같은 구조 3건째: `environment.md` §히어독 · `/ecc:tdd`→`/tdd`) | 스킬 명령이 규칙을 덮는 구조 |
+| 2026-09-12 | ★**리뷰어 지정 순서를 스킬이 정한다** — ①Step 4 생성 명령 3종에서 `--reviewer "@copilot"` 제거(리뷰어는 생성 **뒤** REST로만) ②**Step 4.3 사람 리뷰어 지정 신설**(REST 한 명씩 · `@` 접두 금지 · timeline 확인 · **추가만**) ③서두 경계를 「단 한 행위」→「두 행위, 추가만」으로 확장 ④매트릭스 행 추가. 계기: PO 지시 2026-09-08(*"코파일럿 리뷰부터 요청하고 리뷰어를 다음에 지정하면 기존 리뷰어들이 삭제되지 않음 … 근본적인 원인이 제거"*) + sedomain #17 회부 2건(명령 축 `2026-09-07-…-보충회부-…` / 순서 축 `2026-09-08-…-리뷰어지정순서-…`). ★**재번호는 하지 않았다** — `Step 4.2` 참조가 10곳이라 4.1로 당기면 그 참조가 전부 깨진다. 회부 제안의 번호는 외형이고 본질은 순서다(P-16). ⚠미측정: 코파일럿 **lite**를 REST로 고를 수 있는지 | 경고문이 아니라 순서를 고를 일 자체를 없애 원인을 제거 |
 | 2026-08-08 | Step 4.2 신설(Copilot 리뷰 자동 신청 — 판정·확인·주/대체 경로·fail-open·신청 후 대기) + Step 4.6 신설(리뷰 후 3갈래 + 로컬 배포 detached HEAD 해법) + Step 6~9 순서 재편(머지 확인+flush → post-workflow → orphan scan → cleanup 블록 맨 마지막, done·archive는 Step 9 유일 지점) + 경계 매트릭스 정본화(allowlist 주/대체 + draft 해제 행위 기준 금지 + §12 "1회 예외" 비적용 + 적용 범위 PO 개인 세션 한정) + phase 표 2행·Flow 헤더 정정 + PR create 템플릿 3종 `--reviewer "@copilot"` 포함 | gh 2.89 `--add-reviewer @copilot` 공식 지원 실증으로 "gh CLI 미지원" 전제 소멸(관문 0). 사용자 요구 R1~R7 + R8(워크트리 유지·배포 테스트) + council 4-voice + santa-method(critical 8건 흡수) + PMO 하네스 감사 승인·권고 반영(2026-08-07). 2026-05-29 '결과 자동 수집 폐기'는 유지(요청 행위만 자동화). 산출물: sedomain `.claude/handoff/dev-flow-from-feature-copilot-revision.md`. 롤백: `~/.claude/_archived/skill-backup-2026-08-07/` |
 | 2026-08-07 | Step 4에 "타이틀 반영은 SessionStart 훅 담당" 서술 추가 + Memory cross-ref에 훅·메모리 포인터 등재 | PR 생성 후 세션 타이틀에 `[PR #N]`을 자동 반영하는 요청 조사 — `set_session_title` MCP 도구는 현재 세션 대상 호출을 명시적으로 거부해 skill 안에서 자기 세션을 못 바꾸고, 유일한 대안은 SessionStart 훅의 `hookSpecificOutput.sessionTitle`(세션 경계에서만 발동, 공식 문서로 확인). 이슈 프리픽스는 dev-flow에 MD 관례로 별도 추가 |
 | 2026-08-03 | Step 4 "워크트리 조기 정리" 폐기 — 워크트리는 머지될 때까지 유지. 경계 매트릭스 1행·Step 6 상호 참조·memory cross-ref 동기 정정 | 사용자 지시 — PR 등록과 머지 사이에 리뷰·CI 수정이 들어와 워크트리 재생성 비용이 발생한다. PR #925에서 실증(등록 직후 정리 → 몇 분 뒤 Copilot 리뷰 2건 → 재생성). 2026-07-29 조기 정리 결정을 철회한다 |
